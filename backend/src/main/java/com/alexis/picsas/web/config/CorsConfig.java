@@ -14,9 +14,10 @@ public class CorsConfig {
     CorsConfigurationSource corsConfigurationSource(){
          CorsConfiguration corsConfiguration = new CorsConfiguration();
 
-         corsConfiguration.setAllowedOrigins(Arrays.asList("http://localhost:4200"));
-         corsConfiguration.setAllowedMethods(Arrays.asList("GET","POST","PUT","DELETE"));
+         corsConfiguration.setAllowedOrigins(Arrays.asList("http://localhost:4200", "http://localhost:5173"));
+         corsConfiguration.setAllowedMethods(Arrays.asList("GET","POST","PUT","DELETE","OPTIONS"));
          corsConfiguration.setAllowedHeaders(Arrays.asList("*"));
+         corsConfiguration.setExposedHeaders(Arrays.asList("Authorization"));
          UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
          source.registerCorsConfiguration("/**",corsConfiguration);
          return source;
