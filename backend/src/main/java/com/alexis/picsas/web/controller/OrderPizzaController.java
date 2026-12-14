@@ -1,6 +1,7 @@
 package com.alexis.picsas.web.controller;
 
 import com.alexis.picsas.service.OrderPizzaService;
+import com.alexis.picsas.service.dto.CartResponseDto;
 import com.alexis.picsas.service.dto.CheckoutDto;
 import com.alexis.picsas.service.dto.OrderDto;
 import com.alexis.picsas.service.dto.OrderItemDto;
@@ -17,6 +18,10 @@ public class OrderPizzaController {
 
     public OrderPizzaController(OrderPizzaService orderPizzaService) {
         this.orderPizzaService = orderPizzaService;
+    }
+    @GetMapping()
+    public ResponseEntity<CartResponseDto> getCart(){
+        return ResponseEntity.ok(this.orderPizzaService.getCart());
     }
     @PostMapping()
     public ResponseEntity<OrderDto> createCart(){

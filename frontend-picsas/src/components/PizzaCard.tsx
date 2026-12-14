@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { useCart } from '../context/CartContext';
 import type { Pizza } from '../types/pizza';
 
 interface PizzaCardProps {
@@ -11,8 +13,31 @@ const priceFormatter = new Intl.NumberFormat('es-MX', {
 });
 
 export function PizzaCard({ pizza }: PizzaCardProps) {
+  const { addToCart, mutatingPizzaId } = useCart();
+  const [addedFeedback, setAddedFeedback] = useState(false);
+
   const isVegetarian = Boolean(pizza.vegetarian);
   const isVegan = Boolean(pizza.vegan);
+  const isAdding = mutatingPizzaId === pizza.idPizza;
+
+  useEffect(() => {
+    if (!addedFeedback) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setAddedFeedback(false);
+    }, 2000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [addedFeedback]);
+
+  const handleAddClick = async () => {
+    const added = await addToCart(pizza);
+    if (added) {
+      setAddedFeedback(true);
+    }
+  };
 
   return (
     <article className="pizza-card">
@@ -75,6 +100,23 @@ export function PizzaCard({ pizza }: PizzaCardProps) {
           </span>
         </div>
         <p className="pizza-description">{pizza.description}</p>
+
+        <div className="pizza-actions">
+          <button
+            type="button"
+            className={`add-cart-btn${addedFeedback ? ' is-added' : ''}`}
+            disabled={isAdding || !pizza.available}
+            onClick={() => {
+              void handleAddClick();
+            }}
+          >
+            {isAdding
+              ? 'Agregando...'
+              : addedFeedback
+                ? '¡Agregada al carrito!'
+                : 'Agregar al carrito'}
+          </button>
+        </div>
       </div>
     </article>
   );

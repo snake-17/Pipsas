@@ -1,13 +1,23 @@
+import { useCart } from '../context/CartContext';
+
+export type ActivePage = 'catalog' | 'cart';
+
 interface HeaderProps {
-  username?: string;
-  onLogout?: () => void;
+  activePage: ActivePage;
+  onNavigate: (page: ActivePage) => void;
 }
 
-export function Header({ username, onLogout }: HeaderProps) {
+export function Header({ activePage, onNavigate }: HeaderProps) {
+  const { session, totalUnits, openAuth, logout } = useCart();
+
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <div className="brand">
+        <button
+          type="button"
+          className="brand brand-btn"
+          onClick={() => onNavigate('catalog')}
+        >
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
               <circle cx="18" cy="18" r="16" fill="#B83B24" />
@@ -20,28 +30,45 @@ export function Header({ username, onLogout }: HeaderProps) {
               <circle cx="21.5" cy="22" r="1.8" fill="#B83B24" />
             </svg>
           </span>
-          <div>
+          <span>
             <span className="brand-name">Picsas</span>
             <span className="brand-tagline">Horno artesanal italiano</span>
-          </div>
-        </div>
+          </span>
+        </button>
+
+        <nav className="header-nav" aria-label="Navegación principal">
+          <button
+            type="button"
+            className={`nav-link${activePage === 'catalog' ? ' is-active' : ''}`}
+            onClick={() => onNavigate('catalog')}
+          >
+            Catálogo
+          </button>
+          <button
+            type="button"
+            className={`nav-link nav-cart${activePage === 'cart' ? ' is-active' : ''}`}
+            onClick={() => onNavigate('cart')}
+          >
+            Carrito ({totalUnits})
+          </button>
+        </nav>
 
         <div className="header-actions">
-          {username ? (
+          {session ? (
             <>
-              <span className="header-badge">Hola, {username}</span>
-              {onLogout && (
-                <button
-                  type="button"
-                  className="logout-btn"
-                  onClick={onLogout}
-                >
-                  Cerrar sesión
-                </button>
-              )}
+              <span className="header-badge">Hola, {session.username}</span>
+              <button type="button" className="logout-btn" onClick={logout}>
+                Cerrar sesión
+              </button>
             </>
           ) : (
-            <span className="header-badge">Acceso clientes</span>
+            <button
+              type="button"
+              className="login-nav-btn"
+              onClick={() => openAuth()}
+            >
+              Iniciar sesión
+            </button>
           )}
         </div>
       </div>

@@ -7,6 +7,8 @@ import com.alexis.picsas.persistence.mapper.OrderMapper;
 import com.alexis.picsas.persistence.repository.OrderItemRepository;
 import com.alexis.picsas.persistence.repository.OrderRepository;
 import com.alexis.picsas.persistence.repository.PizzaRepository;
+import com.alexis.picsas.service.dto.CartItemDto;
+import com.alexis.picsas.service.dto.CartResponseDto;
 import com.alexis.picsas.service.dto.CheckoutDto;
 import com.alexis.picsas.service.dto.OrderDto;
 
@@ -45,6 +47,45 @@ public class OrderPizzaService {
         this.orderItemMapper = orderItemMapper;
         this.currentUserService = currentUserService;
     }
+    @Transactional
+    public CartResponseDto getCart() {
+        CustomerEntity customer = currentUserService.getCurrentCustomer();
+        OrderEntity cart = orderRepository.findByCustomerAndStatus(customer, Status.CART)
+                .orElseGet(() -> {
+                    OrderEntity order = new OrderEntity();
+                    order.setCustomer(customer);
+                    order.setStatus(Status.CART);
+                    order.setTotal(BigDecimal.ZERO);
+                    return orderRepository.save(order);
+                });
+
+        List<OrderItemEntity> orderItems = orderItemRepository.findByIdOrder(cart.getIdOrder());
+        List<CartItemDto> itemDtos = orderItems.stream()
+                .map(item -> {
+                    BigDecimal unitPrice = item.getPrice() != null ? item.getPrice() : BigDecimal.ZERO;
+                    int qty = item.getQuantity() != null ? item.getQuantity() : 0;
+                    BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(qty));
+                    String pizzaName = item.getPizza() != null ? item.getPizza().getName() : "Pizza #" + item.getIdPizza();
+                    return new CartItemDto(
+                            item.getIdItem(),
+                            item.getIdPizza(),
+                            pizzaName,
+                            unitPrice,
+                            qty,
+                            subtotal
+                    );
+                })
+                .toList();
+
+        BigDecimal total = cart.getTotal() != null ? cart.getTotal() : BigDecimal.ZERO;
+        return new CartResponseDto(
+                cart.getIdOrder(),
+                cart.getStatus().name(),
+                total,
+                itemDtos
+        );
+    }
+
     @Transactional
     public OrderDto createCart(){
         CustomerEntity customer =
