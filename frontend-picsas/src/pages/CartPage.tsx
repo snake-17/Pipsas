@@ -1,18 +1,27 @@
-import { CartItemRow } from '../components/CartItemRow';
-import { StatusMessage } from '../components/StatusMessage';
-import { useCart } from '../context/CartContext';
+import { CartItemRow } from "../components/CartItemRow";
+import { StatusMessage } from "../components/StatusMessage";
+import { useCart } from "../context/CartContext";
 
 interface CartPageProps {
   onBackToCatalog: () => void;
 }
+interface CartPageProps {
+  onBackToCatalog: () => void;
+  onGoToCheckout: () => void; // ← NUEVO
+  onGoToPayment: () => void; // ← NUEVO
+}
 
-const priceFormatter = new Intl.NumberFormat('es-MX', {
-  style: 'currency',
-  currency: 'USD',
+const priceFormatter = new Intl.NumberFormat("es-MX", {
+  style: "currency",
+  currency: "USD",
   minimumFractionDigits: 2,
 });
 
-export function CartPage({ onBackToCatalog }: CartPageProps) {
+export function CartPage({
+  onBackToCatalog,
+  onGoToCheckout, // ← NUEVO
+  onGoToPayment,
+}: CartPageProps) {
   const {
     session,
     openAuth,
@@ -23,6 +32,7 @@ export function CartPage({ onBackToCatalog }: CartPageProps) {
     mutatingPizzaId,
     totalUnits,
     cartTotal,
+    status, // ← NUEVO
     updateItemQuantity,
     removeItem,
     initializeCart,
@@ -55,7 +65,7 @@ export function CartPage({ onBackToCatalog }: CartPageProps) {
               type="button"
               className="retry-btn"
               onClick={() =>
-                openAuth('Inicia sesión para ver y administrar tu carrito.')
+                openAuth("Inicia sesión para ver y administrar tu carrito.")
               }
             >
               Iniciar sesión
@@ -101,7 +111,9 @@ export function CartPage({ onBackToCatalog }: CartPageProps) {
                     <CartItemRow
                       key={item.idPizza}
                       item={item}
-                      isMutating={mutatingPizzaId === item.idPizza}
+                      isMutating={
+                        status !== "CART" || mutatingPizzaId === item.idPizza
+                      }
                       onIncrement={(pizzaId, qty) => {
                         void updateItemQuantity(pizzaId, qty);
                       }}
@@ -115,7 +127,10 @@ export function CartPage({ onBackToCatalog }: CartPageProps) {
                   ))}
                 </div>
 
-                <aside className="cart-summary-card" aria-label="Resumen del carrito">
+                <aside
+                  className="cart-summary-card"
+                  aria-label="Resumen del carrito"
+                >
                   <h2 className="cart-summary-title">Resumen</h2>
                   {orderId !== null && (
                     <p className="cart-order-meta">
@@ -128,8 +143,33 @@ export function CartPage({ onBackToCatalog }: CartPageProps) {
                   </div>
                   <div className="cart-summary-row cart-summary-total">
                     <span>Total</span>
+
                     <span>{priceFormatter.format(cartTotal)}</span>
                   </div>
+                  {status === "CART" && (
+                    <button
+                      type="button"
+                      className="checkout-proceed-btn"
+                      onClick={onGoToCheckout}
+                    >
+                      Proceder al pago →
+                    </button>
+                  )}
+
+                  {status === "PENDING_PAYMENT" && (
+                    <>
+                      <p className="cart-pending-message">
+                        Este pedido está pendiente de pago.
+                      </p>
+                      <button
+                        type="button"
+                        className="checkout-proceed-btn"
+                        onClick={onGoToPayment}
+                      >
+                        Pagar ahora →
+                      </button>
+                    </>
+                  )}
                 </aside>
               </div>
             )}

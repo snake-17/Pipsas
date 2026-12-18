@@ -3,16 +3,19 @@ import type {
   OrderDto,
   OrderItemRequest,
   OrderItemResponse,
-} from '../types/cart';
-import { API_BASE_URL } from './apiConfig';
+} from "../types/cart";
+import { API_BASE_URL } from "./apiConfig";
 
-function buildAuthHeaders(token: string, hasBody = false): Record<string, string> {
+function buildAuthHeaders(
+  token: string,
+  hasBody = false,
+): Record<string, string> {
   const headers: Record<string, string> = {
-    Accept: 'application/json',
+    Accept: "application/json",
     Authorization: `Bearer ${token}`,
   };
   if (hasBody) {
-    headers['Content-Type'] = 'application/json';
+    headers["Content-Type"] = "application/json";
   }
   return headers;
 }
@@ -23,7 +26,7 @@ async function handleErrorResponse(
 ): Promise<never> {
   if (response.status === 401 || response.status === 403) {
     throw new Error(
-      'Tu sesión expiró o no tienes permiso para modificar el carrito. Inicia sesión nuevamente.',
+      "Tu sesión expiró o no tienes permiso para modificar el carrito. Inicia sesión nuevamente.",
     );
   }
   throw new Error(`${fallbackMessage} (error ${response.status}).`);
@@ -31,14 +34,14 @@ async function handleErrorResponse(
 
 export async function getCart(token: string): Promise<CartResponseDto> {
   const response = await fetch(`${API_BASE_URL}/api/orders-pizza`, {
-    method: 'GET',
+    method: "GET",
     headers: buildAuthHeaders(token),
   });
 
   if (!response.ok) {
     await handleErrorResponse(
       response,
-      'No se pudo recuperar tu carrito desde el servidor',
+      "No se pudo recuperar tu carrito desde el servidor",
     );
   }
 
@@ -47,14 +50,14 @@ export async function getCart(token: string): Promise<CartResponseDto> {
 
 export async function createOrRecoverCart(token: string): Promise<OrderDto> {
   const response = await fetch(`${API_BASE_URL}/api/orders-pizza`, {
-    method: 'POST',
+    method: "POST",
     headers: buildAuthHeaders(token),
   });
 
   if (!response.ok) {
     await handleErrorResponse(
       response,
-      'No se pudo inicializar o recuperar tu carrito',
+      "No se pudo inicializar o recuperar tu carrito",
     );
   }
 
@@ -69,7 +72,7 @@ export async function addPizzaToCart(
   const response = await fetch(
     `${API_BASE_URL}/api/orders-pizza/${orderId}/items`,
     {
-      method: 'POST',
+      method: "POST",
       headers: buildAuthHeaders(token, true),
       body: JSON.stringify(payload),
     },
@@ -78,7 +81,7 @@ export async function addPizzaToCart(
   if (!response.ok) {
     await handleErrorResponse(
       response,
-      'No se pudo agregar la pizza al carrito',
+      "No se pudo agregar la pizza al carrito",
     );
   }
 
@@ -93,7 +96,7 @@ export async function updateCartItemQuantity(
   const response = await fetch(
     `${API_BASE_URL}/api/orders-pizza/${orderId}/items`,
     {
-      method: 'PATCH',
+      method: "PATCH",
       headers: buildAuthHeaders(token, true),
       body: JSON.stringify(payload),
     },
@@ -102,7 +105,7 @@ export async function updateCartItemQuantity(
   if (!response.ok) {
     await handleErrorResponse(
       response,
-      'No se pudo actualizar la cantidad de la pizza',
+      "No se pudo actualizar la cantidad de la pizza",
     );
   }
 
@@ -117,7 +120,7 @@ export async function deleteCartItem(
   const response = await fetch(
     `${API_BASE_URL}/api/orders-pizza/${orderId}/items/${pizzaId}`,
     {
-      method: 'DELETE',
+      method: "DELETE",
       headers: buildAuthHeaders(token),
     },
   );
@@ -125,7 +128,17 @@ export async function deleteCartItem(
   if (!response.ok) {
     await handleErrorResponse(
       response,
-      'No se pudo eliminar la pizza del carrito',
+      "No se pudo eliminar la pizza del carrito",
     );
+  }
+}
+export async function cancelCart(token: string): Promise<void> {
+  const response = await fetch(`${API_BASE_URL}/api/orders-pizza`, {
+    method: "DELETE",
+    headers: buildAuthHeaders(token),
+  });
+
+  if (!response.ok) {
+    await handleErrorResponse(response, "No se pudo cancelar el pedido");
   }
 }

@@ -32,7 +32,6 @@ export interface CartItemDto {
   quantity: number;
   subtotal: number;
 }
-
 export interface CartResponseDto {
   orderId: number;
   status: string;

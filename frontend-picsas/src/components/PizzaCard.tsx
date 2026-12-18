@@ -1,24 +1,25 @@
-import { useEffect, useState } from 'react';
-import { useCart } from '../context/CartContext';
-import type { Pizza } from '../types/pizza';
+import { useEffect, useState } from "react";
+import { useCart } from "../context/CartContext";
+import type { Pizza } from "../types/pizza";
 
 interface PizzaCardProps {
   pizza: Pizza;
 }
 
-const priceFormatter = new Intl.NumberFormat('es-MX', {
-  style: 'currency',
-  currency: 'USD',
+const priceFormatter = new Intl.NumberFormat("es-MX", {
+  style: "currency",
+  currency: "USD",
   minimumFractionDigits: 2,
 });
 
 export function PizzaCard({ pizza }: PizzaCardProps) {
-  const { addToCart, mutatingPizzaId } = useCart();
+  const { addToCart, mutatingPizzaId, status } = useCart();
   const [addedFeedback, setAddedFeedback] = useState(false);
 
   const isVegetarian = Boolean(pizza.vegetarian);
   const isVegan = Boolean(pizza.vegan);
   const isAdding = mutatingPizzaId === pizza.idPizza;
+  const isPendingPayment = status !== "CART";
 
   useEffect(() => {
     if (!addedFeedback) {
@@ -104,17 +105,19 @@ export function PizzaCard({ pizza }: PizzaCardProps) {
         <div className="pizza-actions">
           <button
             type="button"
-            className={`add-cart-btn${addedFeedback ? ' is-added' : ''}`}
-            disabled={isAdding || !pizza.available}
+            className={`add-cart-btn${addedFeedback ? " is-added" : ""}`}
+            disabled={isAdding || !pizza.available || isPendingPayment}
             onClick={() => {
               void handleAddClick();
             }}
           >
-            {isAdding
-              ? 'Agregando...'
-              : addedFeedback
-                ? '¡Agregada al carrito!'
-                : 'Agregar al carrito'}
+            {isPendingPayment
+              ? "Pago pendiente"
+              : isAdding
+                ? "Agregando..."
+                : addedFeedback
+                  ? "¡Agregada al carrito!"
+                  : "Agregar al carrito"}
           </button>
         </div>
       </div>

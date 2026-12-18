@@ -1,6 +1,6 @@
-import { useCart } from '../context/CartContext';
+import { useCart } from "../context/CartContext";
 
-export type ActivePage = 'catalog' | 'cart';
+export type ActivePage = "catalog" | "cart" | "checkout" | "payment";
 
 interface HeaderProps {
   activePage: ActivePage;
@@ -8,15 +8,14 @@ interface HeaderProps {
 }
 
 export function Header({ activePage, onNavigate }: HeaderProps) {
-  const { session, totalUnits, openAuth, logout } = useCart();
-
+  const { session, totalUnits, openAuth, logout, status } = useCart();
   return (
     <header className="site-header">
       <div className="container header-inner">
         <button
           type="button"
           className="brand brand-btn"
-          onClick={() => onNavigate('catalog')}
+          onClick={() => onNavigate("catalog")}
         >
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
@@ -39,18 +38,29 @@ export function Header({ activePage, onNavigate }: HeaderProps) {
         <nav className="header-nav" aria-label="Navegación principal">
           <button
             type="button"
-            className={`nav-link${activePage === 'catalog' ? ' is-active' : ''}`}
-            onClick={() => onNavigate('catalog')}
+            className={`nav-link${activePage === "catalog" ? " is-active" : ""}`}
+            onClick={() => onNavigate("catalog")}
           >
             Catálogo
           </button>
-          <button
-            type="button"
-            className={`nav-link nav-cart${activePage === 'cart' ? ' is-active' : ''}`}
-            onClick={() => onNavigate('cart')}
-          >
-            Carrito ({totalUnits})
-          </button>
+
+          {status === "PENDING_PAYMENT" ? (
+            <button
+              type="button"
+              className={`nav-link nav-cart${activePage === "payment" ? " is-active" : ""}`}
+              onClick={() => onNavigate("payment")}
+            >
+              Pagar ahora
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`nav-link nav-cart${activePage === "cart" ? " is-active" : ""}`}
+              onClick={() => onNavigate("cart")}
+            >
+              Carrito ({totalUnits})
+            </button>
+          )}
         </nav>
 
         <div className="header-actions">

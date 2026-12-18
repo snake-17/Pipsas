@@ -1,25 +1,47 @@
-import { useState } from 'react';
-import { AuthPanel } from './components/AuthPanel';
-import { Header, type ActivePage } from './components/Header';
-import { useCart } from './context/CartContext';
-import { CartProvider } from './context/CartProvider';
-import { CartPage } from './pages/CartPage';
-import { CatalogPage } from './pages/CatalogPage';
-import './App.css';
+import { useState } from "react";
+import "./App.css";
+import { AuthPanel } from "./components/AuthPanel";
+import { Header, type ActivePage } from "./components/Header";
+import { useCart } from "./context/CartContext";
+import { CartProvider } from "./context/CartProvider";
+import { CartPage } from "./pages/CartPage";
+import { CatalogPage } from "./pages/CatalogPage";
+import { CheckoutPage } from "./pages/CheckoutPage";
+import { PaymentPage } from "./pages/PaymentPage";
 
 function AppShell() {
-  const [activePage, setActivePage] = useState<ActivePage>('catalog');
+  const [activePage, setActivePage] = useState<ActivePage>("catalog");
   const { authModalOpen, authPrompt, login, closeAuth } = useCart();
+
+  const isCheckoutFlow = activePage === "checkout" || activePage === "payment";
 
   return (
     <div className="app-shell">
-      <Header activePage={activePage} onNavigate={setActivePage} />
+      {!isCheckoutFlow && (
+        <Header activePage={activePage} onNavigate={setActivePage} />
+      )}
 
       <main>
-        {activePage === 'catalog' ? (
-          <CatalogPage />
-        ) : (
-          <CartPage onBackToCatalog={() => setActivePage('catalog')} />
+        {activePage === "catalog" && <CatalogPage />}
+
+        {activePage === "cart" && (
+          <CartPage
+            onBackToCatalog={() => setActivePage("catalog")}
+            onGoToCheckout={() => setActivePage("checkout")}
+            onGoToPayment={() => setActivePage("payment")}
+          />
+        )}
+
+        {activePage === "checkout" && (
+          <CheckoutPage
+            onBackToCart={() => setActivePage("cart")}
+            onCheckoutSuccess={() => setActivePage("payment")}
+            onGoToCatalog={() => setActivePage("catalog")}
+          />
+        )}
+
+        {activePage === "payment" && (
+          <PaymentPage onGoToCatalog={() => setActivePage("catalog")} />
         )}
       </main>
 
@@ -31,11 +53,13 @@ function AppShell() {
         />
       )}
 
-      <footer className="site-footer">
-        <div className="container footer-inner">
-          <p>Picsas &copy; {new Date().getFullYear()} — Pizzería artesanal</p>
-        </div>
-      </footer>
+      {!isCheckoutFlow && (
+        <footer className="site-footer">
+          <div className="container footer-inner">
+            <p>Picsas &copy; {new Date().getFullYear()} — Pizzería artesanal</p>
+          </div>
+        </footer>
+      )}
     </div>
   );
 }
