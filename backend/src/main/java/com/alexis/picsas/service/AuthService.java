@@ -9,6 +9,7 @@ import com.alexis.picsas.persistence.mapper.UserMapper;
 import com.alexis.picsas.persistence.repository.CustomerRepository;
 import com.alexis.picsas.persistence.repository.UserRepository;
 import com.alexis.picsas.persistence.repository.UserRoleRepository;
+import com.alexis.picsas.service.exception.CustomerNotExists;
 import com.alexis.picsas.service.exception.UserAlreadyExists;
 import com.alexis.picsas.service.dto.LoginDto;
 import com.alexis.picsas.service.dto.RegisterDto;
@@ -21,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -59,7 +61,8 @@ public class AuthService {
                 loginDto.getPassword()
         );
         Authentication authentication = authenticationManager.authenticate(login);
-        return jwtUtils.create(loginDto.getUsername());
+        CustomerEntity customer = customerRepository.findByUserUsername(authentication.getName()).orElseThrow(()-> new CustomerNotExists("Cliente no encontrado"));
+        return jwtUtils.create(loginDto.getUsername(), customer.getIdCustomer());
     }
     @Transactional
     public void registerService(RegisterDto registerDto){

@@ -26,7 +26,6 @@ public class OrderPizzaController {
     @PostMapping()
     public ResponseEntity<OrderDto> createCart(){
         return ResponseEntity.status(HttpStatus.CREATED).body(this.orderPizzaService.createCart());
-
     }
     @PostMapping("/{orderId}/items")
     public ResponseEntity<OrderItemResponseDto> addPizzas(@PathVariable int orderId, @Valid @RequestBody OrderItemDto orderItemDto) {
@@ -49,6 +48,11 @@ public class OrderPizzaController {
     @PostMapping("/{orderId}/pay")
     public ResponseEntity<Void> payPizzaOrder(@PathVariable int orderId){
         orderPizzaService.payPizzaService(orderId);
+        return ResponseEntity.noContent().build();
+    }
+    @DeleteMapping
+    public ResponseEntity<Void> cancelledPizzaOrder(){
+        orderPizzaService.cancelCart();
         return ResponseEntity.noContent().build();
     }
 }

@@ -18,7 +18,10 @@ public class CronJob {
     @Scheduled(cron = "0 * * * * *")
     public void expireCart(){
     LocalDateTime limitTime = LocalDateTime.now().minusMinutes(15);
-    int cancelled = orderRepository.expiredOldCarts(Status.CART,Status.EXPIRED,limitTime);
-        System.out.println("it has been cancelled "+cancelled+" carts");
-    }
+        int expired = orderRepository.expiredOldCarts(
+                Status.CART,
+                Status.EXPIRED,
+                limitTime
+        );
+        System.out.println("Expired carts: " + expired);    }
 }

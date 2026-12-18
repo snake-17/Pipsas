@@ -2,6 +2,7 @@ package com.alexis.picsas.web.controller;
 
 import com.alexis.picsas.persistence.entity.OrderEntity;
 import com.alexis.picsas.persistence.projection.OrderSummary;
+import com.alexis.picsas.service.CurrentUserService;
 import com.alexis.picsas.service.OrderService;
 import com.alexis.picsas.service.dto.OrderDto;
 import com.alexis.picsas.service.dto.RandomOrderDto;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/orders")
+@RequestMapping("/api/orders") //todos los pedidos
 public class OrderController {
     private final OrderService orderService;
 
@@ -35,10 +36,10 @@ public class OrderController {
     public ResponseEntity<List<OrderEntity>> getOutsideOrders(){
         return ResponseEntity.ok(this.orderService.getOutsideOrders());
     }
-    @GetMapping("/customer/{id}")
+    @GetMapping("/customer")
     @OrderBy("price ASC")
-    public ResponseEntity<List<OrderEntity>> getCustomerOrders(@PathVariable String id){
-        return ResponseEntity.ok(this.orderService.getCustomerOrders(id));
+    public ResponseEntity<List<OrderEntity>> getCustomerOrders(){
+        return ResponseEntity.ok(this.orderService.getCustomerOrders());
     }
     @GetMapping("/summary/{id}")
     public ResponseEntity<OrderSummary> getSummary(@PathVariable int id){

@@ -42,4 +42,9 @@ public class RestExceptionHandler {
         Error error = new Error("You have zero items on your cart. ", ex.getMessage());
         return ResponseEntity.badRequest().body(error);
     }
+    @ExceptionHandler(CartNotFoundException.class)
+    ResponseEntity<Error> handleException(CartNotFoundException ex){
+        Error error = new Error("You have zero items on your cart. ", ex.getMessage());
+        return ResponseEntity.badRequest().body(error);
+    }
 }

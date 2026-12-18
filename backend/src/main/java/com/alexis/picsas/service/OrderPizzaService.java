@@ -14,7 +14,7 @@ import com.alexis.picsas.service.dto.OrderDto;
 
 import com.alexis.picsas.service.dto.OrderItemDto;
 import com.alexis.picsas.service.dto.OrderItemResponseDto;
-
+import com.alexis.picsas.service.exception.CartNotFoundException;
 import com.alexis.picsas.service.exception.OrderIdNotExists;
 import com.alexis.picsas.service.exception.PizzaNotExists;
 import com.alexis.picsas.service.exception.ZeroItems;
@@ -85,6 +85,16 @@ public class OrderPizzaService {
                 itemDtos
         );
     }
+    @Transactional
+    public void cancelCart() {
+        CustomerEntity customer = currentUserService.getCurrentCustomer();
+
+        OrderEntity cart = orderRepository
+                .findByCustomerAndStatus(customer, Status.CART)
+                .orElseThrow(() -> new CartNotFoundException("No tienes un carrito activo"));
+
+        cart.setStatus(Status.CANCELLED);
+    }
 
     @Transactional
     public OrderDto createCart(){
@@ -123,7 +133,7 @@ public class OrderPizzaService {
         //No tengo almace, por lo que no actualizo inventario.
         Optional<OrderItemEntity> existingItem = orderItemRepository
                 .findByIdOrderAndIdPizza(orderid,pizzaId);
-        OrderItemEntity saved = new OrderItemEntity();
+        OrderItemEntity saved;
         if(existingItem.isPresent()){
             OrderItemEntity orderItem = existingItem.get();
             Integer currentQuantity = orderItem.getQuantity();

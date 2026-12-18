@@ -28,8 +28,8 @@ public class CustomerController {
         CustomerEntity customer = this.customerService.findByPhone(phone);
         return ResponseEntity.ok(customer);
     }
-    @GetMapping("/customer/{id}")
-    public ResponseEntity<List<OrderEntity>> getCustomerOrders(@PathVariable String id){
-        return ResponseEntity.ok(this.orderService.getCustomerOrders(id));
-    }
+//    @GetMapping("/customer/{id}")
+//    public ResponseEntity<List<OrderEntity>> getCustomerOrders(@PathVariable String id){
+//        return ResponseEntity.ok(this.orderService.getCustomerOrders(id));
+//    }
 }

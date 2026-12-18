@@ -33,10 +33,12 @@ public class OrderService {
     private static final Method DELIVERY = Method.D;
     private static final Method CARRYOUT = Method.C;
     private static final Method ON_SITE = Method.S;
-    public OrderService(OrderRepository orderRepository, CustomerRepository customerRepository, OrderMapper orderMapper) {
+    private final CurrentUserService currentUserService;
+    public OrderService(OrderRepository orderRepository, CustomerRepository customerRepository, OrderMapper orderMapper, CurrentUserService currentUserService) {
         this.orderRepository = orderRepository;
         this.customerRepository = customerRepository;
         this.orderMapper = orderMapper;
+        this.currentUserService = currentUserService;
     }
     public List<OrderEntity> getAll(){
         List<OrderEntity> orders = this.orderRepository.findAll();
@@ -51,9 +53,9 @@ public class OrderService {
         List<Method> methods = Arrays.asList(DELIVERY,CARRYOUT);
         return this.orderRepository.findAllByMethodIn(methods);
     }
-    @Secured("ROLE_ADMIN")
-    public List<OrderEntity> getCustomerOrders(String idCustomer){
-        return this.orderRepository.findCustomer(idCustomer);
+    //@Secured("ROLE_ADMIN")
+    public List<OrderEntity> getCustomerOrders(){
+        return this.orderRepository.findCustomer(currentUserService.getCurrentClientId());
     }
     public OrderSummary getSummary(int orderId){
         return this.orderRepository.findSummary(orderId);

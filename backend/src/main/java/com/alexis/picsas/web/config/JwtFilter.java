@@ -4,11 +4,11 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -28,12 +28,12 @@ public class JwtFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
         // 1. Obtener el header Authorization
         String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if(authHeader == null || authHeader.isEmpty() || !authHeader.startsWith("Bearer ")){
+        if(authHeader == null || !authHeader.startsWith("Bearer ")){
             filterChain.doFilter(request,response);
             return;
         }
@@ -46,12 +46,14 @@ public class JwtFilter extends OncePerRequestFilter {
 
         // 3. Cargar el usuario del UserDetailsService
         String username = this.jwtUtils.getUsername(jwt);
+        String clientId = this.jwtUtils.getClientId(jwt);
         User user = (User) this.userDetailsService.loadUserByUsername(username);
         // 4. Cargar el usuario en el contexto de seguridad
+        JwtPrincipal principal = new JwtPrincipal(username, clientId);
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
                 //user.getUsername(),
                 //user.getPassword(),
-                user,
+                principal,
                 null,
                 user.getAuthorities()
         );
