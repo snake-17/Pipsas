@@ -51,6 +51,7 @@ public class SecurityConfig {
                             .requestMatchers(HttpMethod.DELETE, "/api/orders/*/items/*").hasRole("CUSTOMER")
                             .requestMatchers(HttpMethod.POST, "/api/orders-pizza").hasRole("CUSTOMER")
                             .requestMatchers(HttpMethod.DELETE, "/api/orders-pizza").hasRole("CUSTOMER")
+                            .requestMatchers(HttpMethod.DELETE,"/api/orders-pizza/*").hasRole("CUSTOMER")
                             .requestMatchers(HttpMethod.POST, "/api/orders-pizza/*/items").hasRole("CUSTOMER")
                             .requestMatchers(HttpMethod.PATCH, "/api/orders-pizza/*/items").hasRole("CUSTOMER")
                             .requestMatchers(HttpMethod.DELETE, "/api/orders-pizza/*/items/*").hasRole("CUSTOMER")

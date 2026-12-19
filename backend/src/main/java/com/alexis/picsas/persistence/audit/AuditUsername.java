@@ -1,6 +1,8 @@
 package com.alexis.picsas.persistence.audit;
 
+import com.alexis.picsas.web.config.JwtPrincipal;
 import org.springframework.data.domain.AuditorAware;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,19 +13,28 @@ import java.util.Optional;
 @Service
 public class AuditUsername implements AuditorAware<String> {
 
-
     @Override
     public Optional<String> getCurrentAuditor() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        // Validamos si no hay autenticación, si no está autenticado, o si es el usuario anónimo de Spring
-        if (authentication == null || !authentication.isAuthenticated() ||
-                "anonymousUser".equals(authentication.getPrincipal())) {
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken) {
             return Optional.empty();
         }
 
-        // Como ya filtramos a los anónimos, aquí es seguro hacer el casting a UserDetails
-        UserDetails user = (UserDetails) authentication.getPrincipal();
-        return Optional.of(user.getUsername());
+        Object principal = authentication.getPrincipal();
+
+        if (principal instanceof JwtPrincipal jwtPrincipal) {
+            return Optional.ofNullable(jwtPrincipal.username());
+        }
+        if (principal instanceof UserDetails userDetails) {
+            return Optional.of(userDetails.getUsername());
+        }
+        if (principal instanceof String username && !"anonymousUser".equals(username)) {
+            return Optional.of(username);
+        }
+
+        return Optional.empty();
     }
 }

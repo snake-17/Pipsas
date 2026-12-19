@@ -15,15 +15,35 @@ import org.springframework.stereotype.Service;
 public class CurrentUserService {
     private final CustomerRepository customerRepository;
 
-    public CustomerEntity getCurrentCustomer(){
+    public CustomerEntity getCurrentCustomer() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        assert authentication != null;
-        User user = (User) authentication.getPrincipal();
-        assert user != null;
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new IllegalStateException("No hay usuario autenticado en el contexto");
+        }
+
+        String username = extractUsername(authentication.getPrincipal());
+
         return customerRepository
-                .findByUserUsername(user.getUsername())
-                .orElseThrow(()-> new CustomerNotExists(user.getUsername()));
+                .findByUserUsername(username)
+                .orElseThrow(() -> new CustomerNotExists(username));
     }
+
+    private String extractUsername(Object principal) {
+        if (principal instanceof JwtPrincipal jwtPrincipal) {
+            if (jwtPrincipal.username() == null || jwtPrincipal.username().isBlank()) {
+                throw new IllegalStateException("El token no contiene username");
+            }
+            return jwtPrincipal.username();
+        }
+        if (principal instanceof org.springframework.security.core.userdetails.UserDetails userDetails) {
+            return userDetails.getUsername();
+        }
+        if (principal instanceof String username && !"anonymousUser".equals(username)) {
+            return username;
+        }
+        throw new IllegalStateException("Principal no soportado: " + principal.getClass().getName());
+    }
+
     public String getCurrentClientId() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof JwtPrincipal principal)) {

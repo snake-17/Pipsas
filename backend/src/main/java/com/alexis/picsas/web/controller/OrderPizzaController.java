@@ -55,4 +55,9 @@ public class OrderPizzaController {
         orderPizzaService.cancelCart();
         return ResponseEntity.noContent().build();
     }
+    @DeleteMapping("/{orderId}")
+    public ResponseEntity<Void> cancelOrder(@PathVariable int orderId) {
+        orderPizzaService.cancelOrder(orderId);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -51,4 +51,6 @@ public interface OrderRepository extends ListCrudRepository<OrderEntity,Integer>
     OrderSummary findSummary(@Param("orderId")int orderId);
     @Procedure(value = "take_random_pizza_order",outputParameterName = "order_taken")
     boolean saveRandomOrder(@Param("idCustomer") String idCustomer,@Param("method") String method);
+    @Transactional
+    Optional<OrderEntity> findByIdOrderAndCustomerIdCustomer(Integer orderId, String customer);
 }

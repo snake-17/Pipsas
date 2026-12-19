@@ -95,6 +95,21 @@ public class OrderPizzaService {
 
         cart.setStatus(Status.CANCELLED);
     }
+    @Transactional
+    public void cancelOrder(Integer orderId) {
+        String clientId = currentUserService.getCurrentClientId();
+
+        OrderEntity order = orderRepository
+                .findByIdOrderAndCustomerIdCustomer(orderId, clientId)
+                .orElseThrow(() -> new OrderIdNotExists("Order not found"));
+
+        if (order.getStatus() != Status.CART &&
+                order.getStatus() != Status.PENDING_PAYMENT) {
+            throw new IllegalStateException("Order cannot be cancelled");
+        }
+
+        order.setStatus(Status.CANCELLED);
+    }
 
     @Transactional
     public OrderDto createCart(){
