@@ -1,6 +1,6 @@
 import { useCart } from "../context/CartContext";
 
-export type ActivePage = "catalog" | "cart" | "checkout" | "payment";
+export type ActivePage = "catalog" | "cart" | "checkout" | "payment" | "history";
 
 interface HeaderProps {
   activePage: ActivePage;
@@ -43,6 +43,16 @@ export function Header({ activePage, onNavigate }: HeaderProps) {
           >
             Catálogo
           </button>
+
+          {session && (
+            <button
+              type="button"
+              className={`nav-link${activePage === "history" ? " is-active" : ""}`}
+              onClick={() => onNavigate("history")}
+            >
+              Mis pedidos
+            </button>
+          )}
 
           {status === "PENDING_PAYMENT" ? (
             <button

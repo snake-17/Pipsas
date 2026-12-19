@@ -7,6 +7,7 @@ import { CartProvider } from "./context/CartProvider";
 import { CartPage } from "./pages/CartPage";
 import { CatalogPage } from "./pages/CatalogPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
+import { OrderHistoryPage } from "./pages/OrderHistoryPage";
 import { PaymentPage } from "./pages/PaymentPage";
 
 function AppShell() {
@@ -42,6 +43,10 @@ function AppShell() {
 
         {activePage === "payment" && (
           <PaymentPage onGoToCatalog={() => setActivePage("catalog")} />
+        )}
+
+        {activePage === "history" && (
+          <OrderHistoryPage onBackToCatalog={() => setActivePage("catalog")} />
         )}
       </main>
 
